@@ -1,6 +1,7 @@
 import tkinter as tk
 from tkinter import ttk
 import random, time
+from board import Board
 
 # 8-Puzzle constants
 GOAL = (1, 2, 3, 4, 5, 6, 7, 8, 0)
@@ -28,9 +29,49 @@ def euclidean(state): return None
  #             [4, 5, 6],
  #             [7, 8, 0]
  #             ]
+def solve_dfs(start):
+    initial_board = Board(start)
+    frontier = [initial_board]
+    explored_nodes = set()
+    max_depth = 0
+    while frontier:
+        board = frontier.pop()
+        explored_nodes.add(tuple(board.state.flatten())) 
+        if board.goal_test():
+            path = []
+            while board:
+                path.append(tuple(board.state.flatten()))
+                board = board.parent
+            path.reverse()
+            return path  
+        for neighbor in board.neighbors()[::-1]:
+            if tuple(neighbor.state.flatten()) not in explored_nodes:
+                frontier.append(neighbor)
+                explored_nodes.add(tuple(neighbor.state.flatten()))
+                max_depth = max(max_depth, neighbor.depth)
+    return None
 def a_star(start): return None
-def solve_bfs(start): return None
-def solve_dfs(start): return None
+def solve_bfs(start):
+    initial_board = Board(start)
+    frontier = [initial_board]
+    explored_nodes = set()
+    max_depth = 0
+    while frontier:
+        board = frontier.pop(0)
+        explored_nodes.add(tuple(board.state.flatten())) 
+        if board.goal_test():
+            path = []
+            while board:
+                path.append(tuple(board.state.flatten()))
+                board = board.parent
+            path.reverse()
+            return path  
+        for neighbor in board.neighbors()[::-1]:
+            if tuple(neighbor.state.flatten()) not in explored_nodes:
+                frontier.append(neighbor)
+                explored_nodes.add(tuple(neighbor.state.flatten()))
+                max_depth = max(max_depth, neighbor.depth)
+    return None
 def solve_iddfs(start): return None
 
 # ----- GUI -----
@@ -189,6 +230,10 @@ class EightPuzzleGUI:
 
         elapsed = time.time() - start_time
         self.solution_path, self.solution_index = path, 0
+        print("--------------------------------------------------------------")
+        print(self.solution_path)
+        print("--------------------------------------------------------------")
+
         self.show_message(f"Solved in {len(path)-1} moves ({elapsed:.3f}s) using {alg}.")
         self.update_ui()
 
