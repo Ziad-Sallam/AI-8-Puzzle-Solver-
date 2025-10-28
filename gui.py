@@ -13,12 +13,21 @@ def is_solvable(state):
     )
     return inv_count % 2 == 0
 
-def manhattan(state):
-    return sum(
-        abs(i // 3 - (v - 1) // 3) + abs(i % 3 - (v - 1) % 3)
-        for i, v in enumerate(state) if v
-    )
 
+# ToDo : implement the heuristic fuctions
+def manhattan(state): return None
+
+def euclidean(state): return None
+
+
+ # ToDO: implement every algorithm
+ # the states are represented as tuples of 9 integers, where 0 represents the empty tile.
+ # example: (1, 2, 3, 4, 5, 6, 7, 8, 0)
+ # maps to :[
+ #             [1, 2, 3],
+ #             [4, 5, 6],
+ #             [7, 8, 0]
+ #             ]
 def a_star(start): return None
 def solve_bfs(start): return None
 def solve_dfs(start): return None
