@@ -19,7 +19,6 @@ def manhattan(state): return None
 
 def euclidean(state): return None
 
-
  # ToDO: implement every algorithm
  # the states are represented as tuples of 9 integers, where 0 represents the empty tile.
  # example: (1, 2, 3, 4, 5, 6, 7, 8, 0)
