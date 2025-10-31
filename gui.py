@@ -5,7 +5,7 @@ from board import Board
 import heapq
 
 # 8-Puzzle constants
-GOAL = (1, 2, 3, 4, 5, 6, 7, 8, 0)
+GOAL = (0, 1, 2, 3, 4, 5, 6, 7, 8)
 
 
 def is_solvable(state):
@@ -96,31 +96,31 @@ def solve_bfs(start):
                 explored_nodes.add(tuple(neighbor.state.flatten()))
                 max_depth = max(max_depth, neighbor.depth)
     return None
-def solve_iddfs(start): 
+
+
+def solve_iddfs(start):
     initial_board = Board(start)
-    def dls(board, limit, explored):
+
+    def dls(board, depth, path):
         if board.goal_test():
-            path = []
-            while board:
-                path.append(tuple(board.state.flatten()))
-                board = board.parent
-            path.reverse()
-            return path  
-        elif limit <= 0:
+            return [tuple(b.state.flatten()) for b in path]
+
+        if depth == 0:
             return None
-        explored.add(tuple(board.state.flatten()))
         for neighbor in board.neighbors():
-            if tuple(neighbor.state.flatten()) not in explored:
-                result = dls(neighbor, limit - 1, explored)
-                if result is not None:
+            state_tuple = tuple(neighbor.state.flatten())
+            if state_tuple not in {tuple(b.state.flatten()) for b in path}:
+                result = dls(neighbor, depth - 1, path + [neighbor])
+                if result:
                     return result
         return None
-    for depth in range(50):
-        explored_nodes = set()
-        result = dls(initial_board, depth, explored_nodes)
-        if result is not None:
+
+    depth = 0
+    while True:
+        result = dls(initial_board, depth, [initial_board])
+        if result:
             return result
-    return None
+        depth += 1
 
 # ----- GUI -----
 class EightPuzzleGUI:
