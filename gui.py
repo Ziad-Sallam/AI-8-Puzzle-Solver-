@@ -2,6 +2,7 @@ import tkinter as tk
 from tkinter import ttk
 import random, time
 from board import Board
+import heapq
 
 # 8-Puzzle constants
 GOAL = (1, 2, 3, 4, 5, 6, 7, 8, 0)
@@ -15,10 +16,6 @@ def is_solvable(state):
     return inv_count % 2 == 0
 
 
-# ToDo : implement the heuristic fuctions
-def manhattan(state): return None
-
-def euclidean(state): return None
 
  # ToDO: implement every algorithm
  # the states are represented as tuples of 9 integers, where 0 represents the empty tile.
@@ -49,7 +46,35 @@ def solve_dfs(start):
                 explored_nodes.add(tuple(neighbor.state.flatten()))
                 max_depth = max(max_depth, neighbor.depth)
     return None
-def a_star(start): return None
+def a_star(start, heur):
+    initial_board = Board(start)
+    frontier = []
+    heapq.heappush(frontier, initial_board)
+    explored_nodes = set()
+    max_depth = 0
+
+    while frontier:
+        board = heapq.heappop(frontier)
+
+        if tuple(board.state.flatten()) in explored_nodes:
+            continue
+        explored_nodes.add(tuple(board.state.flatten()))
+
+        if board.goal_test():
+            path = []
+            while board:
+                path.append(tuple(board.state.flatten()))
+                board = board.parent
+            path.reverse()
+            print(f"Max Depth: {max_depth}, Explored: {len(explored_nodes)}")
+            return path
+
+        for neighbor in board.neighbors():
+            if tuple(neighbor.state.flatten()) not in explored_nodes:
+                heapq.heappush(frontier, neighbor)
+                max_depth = max(max_depth, neighbor.depth)
+
+    return None
 def solve_bfs(start):
     initial_board = Board(start)
     frontier = [initial_board]
@@ -71,7 +96,31 @@ def solve_bfs(start):
                 explored_nodes.add(tuple(neighbor.state.flatten()))
                 max_depth = max(max_depth, neighbor.depth)
     return None
-def solve_iddfs(start): return None
+def solve_iddfs(start): 
+    initial_board = Board(start)
+    def dls(board, limit, explored):
+        if board.goal_test():
+            path = []
+            while board:
+                path.append(tuple(board.state.flatten()))
+                board = board.parent
+            path.reverse()
+            return path  
+        elif limit <= 0:
+            return None
+        explored.add(tuple(board.state.flatten()))
+        for neighbor in board.neighbors():
+            if tuple(neighbor.state.flatten()) not in explored:
+                result = dls(neighbor, limit - 1, explored)
+                if result is not None:
+                    return result
+        return None
+    for depth in range(50):
+        explored_nodes = set()
+        result = dls(initial_board, depth, explored_nodes)
+        if result is not None:
+            return result
+    return None
 
 # ----- GUI -----
 class EightPuzzleGUI:
@@ -84,8 +133,10 @@ class EightPuzzleGUI:
         self.setup_style()
         self.create_widgets()
         self.update_ui()
+        self.heur=0
 
     def setup_style(self):
+        self.heur=0
         self.bg_color = "#222831"
         self.tile_color = "#00ADB5"
         self.empty_color = "#393E46"
@@ -127,7 +178,7 @@ class EightPuzzleGUI:
 
         self.alg_var = tk.StringVar(value="A* (Manhattan)")
         ttk.Label(control_frame, text="Algorithm:").grid(row=0, column=0, padx=5)
-        ttk.OptionMenu(control_frame, self.alg_var, "A* (Manhattan)", "A* (Manhattan)", "BFS", "DFS", "Iterative DFS").grid(row=0, column=1, padx=5)
+        ttk.OptionMenu(control_frame, self.alg_var,self.alg_var.get(), "A* (Manhattan)", "A* (Euclidean)", "BFS", "DFS", "Iterative DFS").grid(row=0, column=1, padx=5)
 
         ttk.Button(control_frame, text="Shuffle", command=self.shuffle).grid(row=0, column=2, padx=5)
         ttk.Button(control_frame, text="Set State", command=self.set_state).grid(row=0, column=3, padx=5)
@@ -145,7 +196,9 @@ class EightPuzzleGUI:
             else:
                 tile.config(text=str(val), bg=self.tile_color)
         solv = is_solvable(self.state)
-        self.info_label.config(text=f"Moves: {self.solution_index} | Heuristic: {manhattan(self.state)} | Solvable: {'Yes' if solv else 'No'}")
+        self.info_label.config(text=f"Moves: {self.solution_index} | Heuristic: {Board(self.state).heur(self.heur)} | Solvable: {'Yes' if solv else 'No'}"
+)
+
 
     def show_message(self, msg):
         self.status_label.config(text=f"Message: {msg}")
@@ -211,8 +264,12 @@ class EightPuzzleGUI:
 
         start_time = time.time()
         if alg == "A* (Manhattan)":
-            path = a_star(start)
-
+            path = a_star(start,0)
+        
+        elif alg == "A* (Euclidean)":
+            self.heur=1
+            path =a_star(start, 1)
+            
         elif alg == "BFS":
             path = solve_bfs(start)
         elif alg == "DFS":

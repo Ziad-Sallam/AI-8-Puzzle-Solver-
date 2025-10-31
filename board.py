@@ -8,13 +8,13 @@ class Board:
     zero = None
     cost = 0
 
-    def __init__(self, state, parent=None, operator=None, depth=0):
+    def __init__(self, state, parent=None, operator=None, depth=0, heurr=0):
         self.state = np.array(state)
         self.parent = parent
         self.operator = operator
         self.depth = depth
         self.zero = self.find_0()
-        #self.cost = self.depth + self.manhattan()
+        self.cost = self.depth + self.heur(heurr)
 
     def __lt__(self, other):
         if self.cost != other.cost:
@@ -33,7 +33,30 @@ class Board:
             return True
         else:
             return False
+        
+    def manhattan(self):
+        state = self.index(self.state)
+        distance = 0
+        for tile in range(1, 9): 
+            distance += abs(state[tile] // 3 - tile // 3) + abs(state[tile] % 3 - tile % 3)
+        return distance
+
     
+    def euclidean(self):
+        state=self.index(self.state)
+        distance = 0
+        for tile in range(1, 9):
+            distance += ((state[tile] // 3 - tile // 3) ** 2 +
+                        (state[tile] % 3 - tile % 3) ** 2) ** 0.5
+    
+        return distance
+
+
+    def heur(self,i):
+        if i == 0:
+            return self.manhattan()
+        return self.euclidean()
+
     def find_0(self):
         for i in range(9):
                 if self.state[i] == 0:
@@ -77,5 +100,5 @@ class Board:
         neighbors = [self.up(), self.down(), self.left(), self.right()]
         return list(filter(None, neighbors))
 
-    
-    __repr__ = __str__
+
+
